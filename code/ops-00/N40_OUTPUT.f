@@ -1,0 +1,38 @@
+( N40 OUTPUT NODE SKELETON )
+
+( REPLACE WITH REAL GPIO/PWM/PORT WORDS )
+: LED-SLOW-PULSE ( -- ) ;
+: LED-FAST-BLINK ( -- ) ;
+: LED-DOUBLE-PULSE ( -- ) ;
+: BEEP-SHORT ( -- ) ;
+: BEEP-SOFT ( -- ) ;
+
+: DECIDE-MOOD ( -- )
+  CAUSE-OK @ 0=
+  IF
+    0 MOOD !  ( CALM )
+    EXIT
+  THEN
+  Y @ Y-ALERT >
+  IF
+    1 MOOD !  ( ALERT )
+  ELSE
+    2 MOOD !  ( COMFORT )
+  THEN
+;
+
+: RENDER-MOOD ( -- )
+  MOOD @
+  DUP 0=
+  IF
+    DROP LED-SLOW-PULSE
+    EXIT
+  THEN
+  DUP 1 =
+  IF
+    DROP LED-FAST-BLINK BEEP-SHORT
+    EXIT
+  THEN
+  DROP
+  LED-DOUBLE-PULSE BEEP-SOFT
+;

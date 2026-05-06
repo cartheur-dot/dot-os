@@ -1,0 +1,90 @@
+Dot Demo Prototyping Runbook
+Date: 2026-04-07
+Target: GA144 / F18A
+
+Purpose
+- Give a practical path from simulator behavior to embodied toy behavior.
+- Validate the three intended participant-facing modes:
+  - CALM
+  - COMFORT
+  - ALERT
+
+Core Files
+- MASTER_DOT_DEMO.f
+- N01_TOUCH.f
+- N03_MOTION.f
+- N20_LINEAR.f
+- N30_CAUSAL.f
+- N40_OUTPUT.f
+- simulate_dot_demo.py
+- sim_settings.json
+- sim_settings_live.json
+- sim_settings_behaviors.json
+- test_behaviors.py
+- visual_response_test.py
+
+1) Pre-hardware Validation
+1. Show syntax/help:
+   python code/dot-demo/simulate_dot_demo.py -h
+2. Run baseline simulator:
+   python code/dot-demo/simulate_dot_demo.py --mode simulate --settings code/dot-demo/sim_settings.json --pattern mix --steps 60
+3. Run live animation profile:
+   python code/dot-demo/simulate_dot_demo.py --mode simulate --settings code/dot-demo/sim_settings_live.json --pattern mix --steps 120 --live --delay-ms 90 --csv code/dot-demo/out.csv
+4. Run behavior suite:
+   python code/dot-demo/simulate_dot_demo.py --mode suite --settings code/dot-demo/sim_settings_behaviors.json --steps 60
+5. Run visual response timeline export:
+   python code/dot-demo/simulate_dot_demo.py --mode visual --settings code/dot-demo/sim_settings_behaviors.json --csv code/dot-demo/visual_response_test.csv
+
+2) Hardware Bring-up Plan
+1. Wire touch input to edge node used by N01.
+2. Wire motion input (accelerometer or synthetic signal source) to edge node used by N03.
+3. Wire LED and optional buzzer to output node used by N40.
+4. Keep output drivers simple first (binary pulse patterns), then add richer PWM timing.
+
+3) Forth Load/Integration Order
+1. MASTER_DOT_DEMO.f
+2. N01_TOUCH.f
+3. N03_MOTION.f
+4. N20_LINEAR.f
+5. N30_CAUSAL.f
+6. N40_OUTPUT.f
+
+4) Minimal Wiring Contract
+- N01-TOUCH-ISR expects a numeric sample.
+- N03-MOTION-ISR expects a numeric sample.
+- DOT-STEP should be called frequently by scheduler.
+- N40 output words should be bound to physical LED/buzzer routines:
+  - LED-SLOW-PULSE
+  - LED-FAST-BLINK
+  - LED-DOUBLE-PULSE
+  - BEEP-SHORT
+  - BEEP-SOFT
+
+5) Visual/Auditory Response Mapping
+- CALM (mood=0): slow breathing LED, no sharp audio.
+- COMFORT (mood=2): double pulse + soft chirp.
+- ALERT (mood=1): fast blink + short beep.
+
+6) Participant-facing Validation Checklist
+- Calm presence is visible at idle.
+- Gentle interaction produces comfort response at least once in scenario.
+- Strong interaction produces alert response at least once in scenario.
+- System returns from alert toward calm after stimulus drop.
+- No unstable chatter under normal bench noise.
+
+7) Tuning Guidance
+- If no response: lower TU/TY or raise WT/WM/B/D.
+- If always alert: raise TU/TY or Y_ALERT.
+- If noisy transitions: tighten COHERENCE_WINDOW usage and stabilize input sampling period.
+
+8) What to Log During Prototype Sessions
+- U, X, Y
+- CAUSE-OK
+- MOOD
+- OBJECTIVE-COUNT
+- COHERENCE-FAILS
+
+9) Definition of Demo-Ready
+- All three moods observed and reproducible.
+- Visual cues are readable to a human observer.
+- At least one 5-minute run without lockup or response collapse.

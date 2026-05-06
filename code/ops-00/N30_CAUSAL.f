@@ -1,0 +1,25 @@
+( N30 CAUSAL NODE SKELETON )
+
+: ANTECEDENT? ( -- F )
+  U @ PREV-U @ - ABSN
+  TU >
+;
+
+: CONSEQUENT? ( -- F )
+  Y @ PREV-Y @ - ABSN
+  TY >
+;
+
+: CAUSAL-RULE? ( -- F )
+  ANTECEDENT? CONSEQUENT? AND
+;
+
+: CAUSAL-CHECK ( -- )
+  CAUSAL-RULE?
+  IF
+    1 CAUSE-OK !
+    OBJECTIVE-COUNT @ 1+ OBJECTIVE-COUNT !
+  ELSE
+    0 CAUSE-OK !
+  THEN
+;

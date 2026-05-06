@@ -1,0 +1,87 @@
+{
+  "sensors": {
+    "touch": "BEHAV_TOUCH_SENSOR",
+    "motion": "BEHAV_MOTION_SENSOR"
+  },
+  "outputs": {
+    "calm": "BEHAV_LED_SLOW",
+    "alert": "BEHAV_LED_FAST+BEHAV_BEEP_SHORT",
+    "comfort": "BEHAV_LED_DOUBLE+BEHAV_BEEP_SOFT"
+  },
+  "model": {
+    "WT": 700,
+    "WM": 300,
+    "A": 900,
+    "B": 120,
+    "C": 900,
+    "D": 100,
+    "TU": 20,
+    "TY": 25,
+    "Y_ALERT": 150,
+    "COHERENCE_WINDOW": 2
+  },
+  "patterns": {
+    "idle": {
+      "touch": {
+        "period": 8,
+        "values": {
+          "0": 0
+        },
+        "always_emit": true,
+        "default": 0
+      },
+      "motion": {
+        "period": 8,
+        "values": {
+          "0": 0
+        },
+        "always_emit": true,
+        "default": 0
+      }
+    },
+    "comfort_probe": {
+      "touch": {
+        "period": 10,
+        "values": {
+          "2": 60,
+          "3": 60,
+          "4": 0
+        },
+        "always_emit": true,
+        "default": 0
+      },
+      "motion": {
+        "period": 10,
+        "values": {
+          "5": 50,
+          "6": 50,
+          "7": 10
+        },
+        "always_emit": true,
+        "default": 10
+      }
+    },
+    "alert_probe": {
+      "touch": {
+        "period": 12,
+        "values": {
+          "2": 140,
+          "3": 140,
+          "4": 0
+        },
+        "always_emit": true,
+        "default": 0
+      },
+      "motion": {
+        "period": 12,
+        "values": {
+          "5": 180,
+          "6": 180,
+          "7": 20
+        },
+        "always_emit": true,
+        "default": 20
+      }
+    }
+  }
+}

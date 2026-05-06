@@ -1,0 +1,49 @@
+{
+  "sensors": {
+    "touch": "EXT_TOUCH_SENSOR",
+    "motion": "EXT_MOTION_SENSOR"
+  },
+  "outputs": {
+    "calm": "EXT_LED_SLOW",
+    "alert": "EXT_LED_FAST+EXT_BEEP_SHORT",
+    "comfort": "EXT_LED_DOUBLE+EXT_BEEP_SOFT"
+  },
+  "model": {
+    "WT": 800,
+    "WM": 500,
+    "A": 930,
+    "B": 220,
+    "C": 950,
+    "D": 180,
+    "TU": 8,
+    "TY": 4,
+    "Y_ALERT": 35,
+    "COHERENCE_WINDOW": 2
+  },
+  "patterns": {
+    "mix": {
+      "touch": {
+        "period": 12,
+        "values": {
+          "2": 140,
+          "3": 140,
+          "4": 0,
+          "8": 90
+        },
+        "always_emit": true,
+        "default": 0
+      },
+      "motion": {
+        "period": 12,
+        "values": {
+          "5": 180,
+          "6": 180,
+          "7": 30,
+          "10": 120
+        },
+        "always_emit": true,
+        "default": 20
+      }
+    }
+  }
+}

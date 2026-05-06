@@ -1,0 +1,68 @@
+March 2025
+Project notes for animals-pavie
+
+03.03.2025
+    1118: Beginning the first product of this endeavour.
+05.03.2025
+    1310: Best place to start is with the approach I discovered at the shoreline - simulation - as paradoxical as that sounds, given what I have recently uttered!
+    1509: What is the gist here? 
+            a. 4-bit Magnitude comparator
+            b. 4-bit storage
+            c. decision output
+            d. reflective feedback
+            e. ttl ideal
+    1818: Finished the next switch matrix. Wow!
+06.03.2025
+    847: Need to adjust the hole sizes in the switch matrix.
+    1049: Done but still have the sidecar effect with the FlashForge printer that on the second run centers as expected.
+    1542: A third print, given a peg snapped when fitting the last non-exact push-button hole.
+    1607: Got a good one. Now to mount the switches and button.
+    1645: Success and an interesting twist. All preparations are complete and off to the build and the build alone.
+15.03.2025
+    1434: Going through the compendium of chips. Was looking for a solid 6809 for the hp1611a but want to focus on dot now.
+    1632: Blunder interface-as-root for the switch control, rather than the operators panel. Here lies the bookends. Good luck!
+17.03.2025
+    1014: Spending spiritual time with the hp 1611A, maybe some docs are a good idea since I should live in this repo for focus.
+30.04.2025
+    945: This repo, dynamixel-code, and animals-joi (offline) are the three solutions to keep in focus as we move forward. Compact framework was a success and illustrates how to gain insight relevant to the focus - that each ideal entity trains the other.
+    1523: Setup the XP machine for dot and forth. Just now finishing and have meetings later.
+16.05.2025
+    1005: Have sorted all the products and this one is the baseline for future works. Sure being a tad cryptic but nothing else to be done about it.
+    1043: Beginning by reviewing where I left off two years ago with logic simulation. Since last autumn, the board sits before me (the 4-bit wonder added, the original three years back) ready for a sense of plateau for examination.
+    1045: Also armed with the Analogue Discovery to aid this exploration.
+    1148: 4-bit adder is written.
+    1229: Starting to draw the circuit digitally, since never really keeping-track of what has been going on here.
+    1328: Going to shadow the chips that are contained with corresponding datasheets.
+    1407: D-sheets gathered and penciled-in the chips that are errant or without markings.
+    1554: Got the kicad folder with some basic equations, that seem to be nonsensical, but is a place to set a foundation. Next onto the circuit diagram digitization.
+    1727: The schematic is in kicad, not as hard as I have imagined--and rather fun!
+    1832: Found the missing part and got the d-sheet. Added characters.
+19.05.2025
+    1059: Found some stray code in Rodney that have brought over here.
+23.05.2025
+    948: Got a hot idea for dot circuit that I want to check-out. Will place it in a different repo for discussion.
+    1014: Doing this work in aeon-ttl.
+13.06.2025
+    2222: Returning to this with an ideal-game-ttl.
+24.06.2025
+    1004: Back from ideal-game-ttl.
+    1011: GOing forward, this is the focus of the efforts with a fanout of five: aeon(ideal)-ttl, henry, fred, aeon-nu, RAM7400.
+03.08.2025
+    1101: Given machinations by idiots, must rename this product.
+07.04.2026
+    926: A lot of talk, air and no delivery. Back to sort it myself.
+    1020: A set of documents have been scoped. Still need to grab the Kant parts.
+    1522: A set of renders of the two found in the last read are in here.
+    I have enough of the source text now: it frames “Aeon’s Presence” as a synthesis engine with unified self-state plus causal time-ordering. I’ll quickly check the repo’s tech stack so I can describe this in code terms that fit your project directly.
+    1552: A demo is ready for scoping.
+    1636: For a 'live' run:
+
+    python code/dot-demo/simulate_dot_demo.py --settings code/dot-demo/sim_settings.json --pattern mix --steps 20 --csv code/dot-demo/out.csv
+
+    1637: Works. How well, time will tell.
+    1643: Something substantial has been output and will continue.
+06.05.2026
+    1342: Done and this project is activated via 3D scanner for ai-fox and needing something cool to do with a fresh Volatco! dot is sufficient since pavie has been distiguished as a lead-up to arthur bipedal robot.
+    1514: Moving-on to a killer demo that will get the show on-the-road.
+    1733: Organized to get the job done.
+    

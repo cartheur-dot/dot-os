@@ -1,0 +1,128 @@
+Dot Demo Spec (Aeon Presence Minimal)
+Date: 2026-04-07
+Target: GA144 / F18A
+
+1) Purpose
+- Demonstrate Aeon Presence in "dot" form with minimal hardware and code footprint.
+- Show asynchronous sensing -> linear synthesis -> causal rule -> expressive response.
+
+2) Demo Goal
+- A small dot device reacts in three modes:
+  - Calm
+  - Alert
+  - Comfort
+- Behavior must be stable, observable, and explainable from internal signals.
+
+3) Scope
+In scope
+- Touch input (binary or low-resolution analog)
+- Motion input (low/high magnitude delta)
+- LED output patterns
+- Optional buzzer output patterns
+- Simple linear state core and causal rule check
+
+Out of scope
+- Speech understanding
+- Multi-agent behavior
+- Large memory/history models
+- Full philosophical rule set
+
+4) Hardware Assumptions
+- GA144 with at least:
+  - 1 edge node for touch input
+  - 1 edge node for motion input
+  - 1 internal node for linear core
+  - 1 edge node for output (LED, optional buzzer)
+- Touch sensor or button
+- 1 LED
+- Optional piezo buzzer
+
+5) System Architecture
+- Async ingress:
+  - TOUCH-ISR updates touch sample + sequence stamp
+  - MOTION-ISR updates motion sample + sequence stamp
+- Ordered processing step:
+  - Build U from latest coherent samples
+  - Update linear state X
+  - Compute output Y
+  - Apply causal rule (antecedent + consequent)
+  - Select mood and render output
+
+6) Model Definition (Minimal)
+- Input synthesis:
+  - U = WT*TOUCH + WM*MOTION
+- State update:
+  - X' = A*X + B*U
+- Output:
+  - Y = C*X + D*U
+- Fixed-point integer arithmetic only.
+
+Initial coefficients (starting point)
+- SCALE = 1000
+- WT = 700
+- WM = 300
+- A = 900
+- B = 120
+- C = 900
+- D = 100
+
+7) Causality Rule
+- Antecedent:
+  - ABS(U - PREV-U) > TU
+- Consequent:
+  - ABS(Y - PREV-Y) > TY
+- Objective event:
+  - CAUSE-OK = ANTECEDENT AND CONSEQUENT
+
+Initial thresholds
+- TU = 20
+- TY = 25
+
+8) Mood Policy
+- Calm:
+  - CAUSE-OK = 0
+  - LED slow pulse
+- Alert:
+  - CAUSE-OK = 1 and Y > Y-ALERT
+  - LED fast blink + optional short beep
+- Comfort:
+  - CAUSE-OK = 1 and Y <= Y-ALERT
+  - LED double pulse + optional soft chirp
+
+Initial boundary
+- Y-ALERT = 150
+
+9) Node Responsibility (Logical)
+- N01 touch ingress
+- N03 motion ingress
+- N20 linear update
+- N30 causal check
+- N40 output render
+
+10) Telemetry Counters
+- SUBJECTIVE-COUNT: number of accepted processing steps
+- OBJECTIVE-COUNT: number of steps where CAUSE-OK = 1
+- COHERENCE-FAIL-COUNT: number of incoherent sample windows
+
+11) Acceptance Criteria
+- Device reliably enters all three moods under test stimuli.
+- Random noise does not continuously trigger alert behavior.
+- OBJECTIVE-COUNT rises only when both antecedent and consequent hold.
+- 5-minute run without lockup or runaway oscillation.
+
+12) Test Procedure (Bench)
+1. Idle for 30s -> mostly Calm.
+2. Touch pulses only -> Comfort bursts.
+3. Motion bursts only -> Alert bursts.
+4. Mixed touch+motion -> stable transitions, no rapid chatter.
+5. Log counters and verify causal consistency.
+
+13) Deliverables
+- One polyForth source file for demo words.
+- Wiring note (pins used for touch/motion/LED/buzzer).
+- Short runbook with expected patterns.
+
+14) Next Step After Demo
+- Split source into true per-node images/load blocks.
+- Tune coefficients from recorded runs.
+- Expand causal rule library beyond one rule.

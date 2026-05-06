@@ -1,0 +1,28 @@
+( N20 LINEAR CORE NODE SKELETON )
+
+: COHERENT? ( -- F )
+  T-SEQ @ M-SEQ @ - ABSN
+  COHERENCE-WINDOW > 0=
+;
+
+: BUILD-U ( -- )
+  COHERENT? 0=
+  IF
+    COHERENCE-FAILS @ 1+ COHERENCE-FAILS !
+    PREV-U @ U !
+    EXIT
+  THEN
+  T-SAMPLE @ WT MULS
+  M-SAMPLE @ WM MULS +
+  U !
+;
+
+: LINEAR-STEP ( -- )
+  X @ A MULS
+  U @ B MULS +
+  X !
+
+  X @ C MULS
+  U @ D MULS +
+  Y !
+;
