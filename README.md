@@ -1,4 +1,4 @@
-## pavie
+## dot
 
 A simple artificial animal as a small plush interactive toy.
 
