@@ -11,18 +11,18 @@ Mirrors words from:
 CLI SYNTAX
 ----------
 Root command:
-  python code/dot-demo/simulate_dot_demo.py [options]
+  python code/ops-00/simulate_dot.py [options]
 
 Modes:
 1) Simulation mode (default)
-  python code/dot-demo/simulate_dot_demo.py --mode simulate --pattern mix --steps 120
-  python code/dot-demo/simulate_dot_demo.py --mode simulate --pattern mix --steps 120 --live --delay-ms 90
+  python code/ops-00/simulate_dot.py --mode simulate --pattern mix --steps 120
+  python code/ops-00/simulate_dot.py --mode simulate --pattern mix --steps 120 --live --delay-ms 90
 
 2) Behavior suite mode
-  python code/dot-demo/simulate_dot_demo.py --mode suite --settings code/dot-demo/sim_settings_behaviors.json --steps 60
+  python code/ops-00/simulate_dot.py --mode suite --settings code/ops-00/sim_settings_behaviors.json --steps 60
 
 3) Visual-response phase test mode
-  python code/dot-demo/simulate_dot_demo.py --mode visual --settings code/dot-demo/sim_settings_behaviors.json --csv code/dot-demo/visual_response_test.csv
+  python code/ops-00/simulate_dot.py --mode visual --settings code/ops-00/sim_settings_behaviors.json --csv code/ops-00/visual_response_test.csv
 
 Common options:
 - --settings PATH   JSON settings/profile file
@@ -421,9 +421,9 @@ def main() -> None:
         description="Root runner for dot-demo simulation, behavior suite, and visual-response test.",
         epilog=(
             "Examples:\n"
-            "  python code/dot-demo/simulate_dot_demo.py --mode simulate --pattern mix --steps 120 --live --delay-ms 90\n"
-            "  python code/dot-demo/simulate_dot_demo.py --mode suite --settings code/dot-demo/sim_settings_behaviors.json --steps 60\n"
-            "  python code/dot-demo/simulate_dot_demo.py --mode visual --settings code/dot-demo/sim_settings_behaviors.json --csv code/dot-demo/visual_response_test.csv"
+            "  python code/ops-00/simulate_dot.py --mode simulate --pattern mix --steps 120 --live --delay-ms 90\n"
+            "  python code/ops-00/simulate_dot.py --mode suite --settings code/ops-00/sim_settings_behaviors.json --steps 60\n"
+            "  python code/ops-00/simulate_dot.py --mode visual --settings code/ops-00/sim_settings_behaviors.json --csv code/ops-00/visual_response_test.csv"
         ),
         formatter_class=argparse.RawTextHelpFormatter,
     )

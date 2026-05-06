@@ -29,14 +29,14 @@ Bench sequence
 4) Observe LED/buzzer behavior from mood routing
 
 Simulator
-- File: simulate_dot_demo.py
+- File: simulate_dot.py
 - Root help:
-  - python code/dot-demo/simulate_dot_demo.py -h
+  - python code/ops-00/simulate_dot.py -h
 - Example commands:
-  - python code/dot-demo/simulate_dot_demo.py --mode simulate --settings code/dot-demo/sim_settings.json --pattern mix --steps 60
-  - python code/dot-demo/simulate_dot_demo.py --mode simulate --settings code/dot-demo/sim_settings_live.json --pattern mix --steps 120 --live --delay-ms 90 --csv code/dot-demo/out.csv
-  - python code/dot-demo/simulate_dot_demo.py --mode suite --settings code/dot-demo/sim_settings_behaviors.json --steps 60
-  - python code/dot-demo/simulate_dot_demo.py --mode visual --settings code/dot-demo/sim_settings_behaviors.json --csv code/dot-demo/visual_response_test.csv
+  - python code/ops-00/simulate_dot.py --mode simulate --settings code/ops-00/sim_settings.json --pattern mix --steps 60
+  - python code/ops-00/simulate_dot.py --mode simulate --settings code/ops-00/sim_settings_live.json --pattern mix --steps 120 --live --delay-ms 90 --csv code/ops-00/out.csv
+  - python code/ops-00/simulate_dot.py --mode suite --settings code/ops-00/sim_settings_behaviors.json --steps 60
+  - python code/ops-00/simulate_dot.py --mode visual --settings code/ops-00/sim_settings_behaviors.json --csv code/ops-00/visual_response_test.csv
 - Settings profiles:
   - sim_settings.json (baseline)
   - sim_settings_live.json (livelier transitions)

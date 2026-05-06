@@ -16,7 +16,7 @@ Core Files
 - N20_LINEAR.f
 - N30_CAUSAL.f
 - N40_OUTPUT.f
-- simulate_dot_demo.py
+- simulate_dot.py
 - sim_settings.json
 - sim_settings_live.json
 - sim_settings_behaviors.json
@@ -25,15 +25,15 @@ Core Files
 
 1) Pre-hardware Validation
 1. Show syntax/help:
-   python code/dot-demo/simulate_dot_demo.py -h
+   python code/ops-00/simulate_dot.py -h
 2. Run baseline simulator:
-   python code/dot-demo/simulate_dot_demo.py --mode simulate --settings code/dot-demo/sim_settings.json --pattern mix --steps 60
+   python code/ops-00/simulate_dot.py --mode simulate --settings code/ops-00/sim_settings.json --pattern mix --steps 60
 3. Run live animation profile:
-   python code/dot-demo/simulate_dot_demo.py --mode simulate --settings code/dot-demo/sim_settings_live.json --pattern mix --steps 120 --live --delay-ms 90 --csv code/dot-demo/out.csv
+   python code/ops-00/simulate_dot.py --mode simulate --settings code/ops-00/sim_settings_live.json --pattern mix --steps 120 --live --delay-ms 90 --csv code/ops-00/out.csv
 4. Run behavior suite:
-   python code/dot-demo/simulate_dot_demo.py --mode suite --settings code/dot-demo/sim_settings_behaviors.json --steps 60
+   python code/ops-00/simulate_dot.py --mode suite --settings code/ops-00/sim_settings_behaviors.json --steps 60
 5. Run visual response timeline export:
-   python code/dot-demo/simulate_dot_demo.py --mode visual --settings code/dot-demo/sim_settings_behaviors.json --csv code/dot-demo/visual_response_test.csv
+   python code/ops-00/simulate_dot.py --mode visual --settings code/ops-00/sim_settings_behaviors.json --csv code/ops-00/visual_response_test.csv
 
 2) Hardware Bring-up Plan
 1. Wire touch input to edge node used by N01.

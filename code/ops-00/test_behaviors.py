@@ -13,7 +13,7 @@ import copy
 import sys
 from pathlib import Path
 
-from simulate_dot_demo import DotDemoSim, feed_pattern_from_settings, load_settings
+from simulate_dot import DotDemoSim, feed_pattern_from_settings, load_settings
 
 
 def run_scenario(settings: dict, pattern: str, steps: int) -> list[dict]:

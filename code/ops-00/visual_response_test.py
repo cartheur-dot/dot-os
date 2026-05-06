@@ -17,7 +17,7 @@ import argparse
 import csv
 from pathlib import Path
 
-from simulate_dot_demo import DotDemoSim, load_settings, mood_label
+from simulate_dot import DotDemoSim, load_settings, mood_label
 
 
 def run_phase(sim: DotDemoSim, touch: int, motion: int, ticks: int) -> list[dict]:

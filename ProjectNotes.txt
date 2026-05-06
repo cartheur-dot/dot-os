@@ -57,7 +57,7 @@ Project notes for animals-pavie
     1552: A demo is ready for scoping.
     1636: For a 'live' run:
 
-    python code/dot-demo/simulate_dot_demo.py --settings code/dot-demo/sim_settings.json --pattern mix --steps 20 --csv code/dot-demo/out.csv
+    python code/ops-00/simulate_dot.py --settings code/ops-00/sim_settings.json --pattern mix --steps 20 --csv code/ops-00/out.csv
 
     1637: Works. How well, time will tell.
     1643: Something substantial has been output and will continue.
