@@ -1,35 +1,15 @@
 ## dot-os
 
-`dot-os` is the behavior and prototyping repo for `dot`, a small artificial animal project intended to live within the Volatco GitHub organization.
+`dot-os` is the behavioral prototyping repo for `dot`, a small artificial animal residing within the Volatco ecosystem.
 
-This repository is not a general application. It is the project surface for:
+This repository a project surface for:
 
 - behavior modeling for `dot`
 - GA144 / F18A control scaffolds in Forth
 - simulator-backed validation in Python
-- circuit, manufacturing, and physical design references
+- circuital, manufacturing, and physical design fixations
 
 ![dot](/images/dot.jpg)
-
-## Position In Volatco
-
-Within the Volatco organization, this repo should be treated as the `dot` behavior and embodiment source of truth.
-
-What belongs here:
-
-- behavior model and mood logic
-- simulator and validation scenarios
-- hardware-facing Forth scaffolds for `dot`
-- physical design notes specific to `dot`
-
-What should live in separate Volatco repos:
-
-- shared robotics infrastructure
-- common transport or messaging layers
-- reusable deployment tooling
-- organization-wide documentation that is not `dot`-specific
-
-The practical goal is simple: keep `dot-os` focused enough that another Volatco repo can consume it through a stable interface instead of depending on private assumptions.
 
 ## Current State
 
@@ -39,16 +19,6 @@ The repo currently contains two serious assets:
 2. A Python simulator that mirrors the intended behavior loop and gives a fast way to validate mood transitions before hardware integration.
 
 The implementation is still scaffold-level. Many hardware words are intentionally stubbed and must be bound to real board-specific I/O during integration.
-
-## Repo Layout
-
-- [code/ops-00](/home/cartheur/ame/aiventure/aiventure-github/cartheur-dot/dot-os/code/ops-00): active behavior scaffold, simulator, settings, and test harnesses
-- [code/modules](/home/cartheur/ame/aiventure/aiventure-github/cartheur-dot/dot-os/code/modules): supporting Forth modules
-- [design/four-bit](/home/cartheur/ame/aiventure/aiventure-github/cartheur-dot/dot-os/design/four-bit): TTL-era circuit exploration, KiCad files, prints, and datasheets
-- [design/specification](/home/cartheur/ame/aiventure/aiventure-github/cartheur-dot/dot-os/design/specification): product and manufacturing-facing notes
-- [doc](/home/cartheur/ame/aiventure/aiventure-github/cartheur-dot/dot-os/doc): reference material
-- [images](/home/cartheur/ame/aiventure/aiventure-github/cartheur-dot/dot-os/images): visual assets and reference figures
-- [ProjectNotes.txt](/home/cartheur/ame/aiventure/aiventure-github/cartheur-dot/dot-os/ProjectNotes.txt): working journal
 
 ## Active Behavior Stack
 
@@ -106,3 +76,23 @@ The contract draft for cross-repo use is in [volatco-integration.md](/home/carth
 Some folders are exploratory or archival rather than production-ready. That is acceptable, but the active path should remain centered on `code/ops-00` and the integration contract used across the Volatco organization.
 
 Background product direction and earlier planning notes are preserved in [design/specification/product-direction.md](/home/cartheur/ame/aiventure/aiventure-github/cartheur-dot/dot-os/design/specification/product-direction.md).
+
+## Volatco Errata
+
+Within the Volatco organization, this repo should be treated as the `dot` behavior and embodiment source of truth.
+
+What belongs here:
+
+- behavior model and mood logic
+- simulator and validation scenarios
+- hardware-facing Forth scaffolds for `dot`
+- physical design notes specific to `dot`
+
+What should live in separate Volatco repos:
+
+- shared robotics infrastructure
+- common transport or messaging layers
+- reusable deployment tooling
+- organization-wide documentation that is not `dot`-specific
+
+The practical goal is simple: keep `dot-os` focused enough that another Volatco repo can consume it through a stable interface instead of depending on private assumptions.
