@@ -1,12 +1,12 @@
 {
   "sensors": {
-    "touch": "EXT_TOUCH_SENSOR",
-    "motion": "EXT_MOTION_SENSOR"
+    "touch": "PHOTODIODE",
+    "motion": "MPU6050"
   },
   "outputs": {
-    "calm": "EXT_LED_SLOW",
-    "alert": "EXT_LED_FAST+EXT_BEEP_SHORT",
-    "comfort": "EXT_LED_DOUBLE+EXT_BEEP_SOFT"
+    "calm": "LED_SLOW",
+    "alert": "LED_FAST+EXT_BEEP_SHORT",
+    "comfort": "LED_DOUBLE+EXT_BEEP_SOFT"
   },
   "model": {
     "WT": 700,

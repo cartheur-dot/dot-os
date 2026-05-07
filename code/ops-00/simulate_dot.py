@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Dot Demo simulator for the GA144/F18A skeleton logic.
+Dot Demo simulator for the dual-GA144/F18A board logic.
 
 Mirrors words from:
 - MASTER_DOT_DEMO.f
@@ -62,7 +62,7 @@ class TickRow:
 
 
 class DotDemoSim:
-    # Tunables from Forth skeleton
+    # Tunables from polyForth
     WT = 700
     WM = 300
     A = 900
