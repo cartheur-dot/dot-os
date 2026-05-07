@@ -1,0 +1,18 @@
+void loop() {
+  digitalWrite(12, HIGH);
+  delay(4000);
+  digitalWrite(12, LOW);
+  delay(4000);
+}
+
+void loop() {
+photocell = (analogRead(0)/4); // Divides input 0-1023 to resemble to 0-255
+analogWrite(ledPin, photocell);
+Serial.print(photocell);
+// The required dimming effect can be obtained by changing the delay
+delay(20);
+}
+
+This is what will be implemented as the demo and the first step toward dot and its dot-os cybernetic-genial paradigm, Kant–Schopenhauer Emotive Metric | KSEM-compliance.
+
+Effect will be similar to Asimov's Three Laws of Robotics, as philosophcial foundations go.
