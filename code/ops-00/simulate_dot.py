@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Dot Demo simulator for the dual-GA144/F18A board logic.
+dot-OS simulator for a dual-GA144/F18A Volatco-capable board.
 
 Mirrors words from:
 - MASTER_DOT_DEMO.f
