@@ -74,4 +74,5 @@ Project notes for animals-pavie
     1418: Sample c# of dot-os complete.
     1435: Next step is soldering and seeing how to bring-up native these two tasks.
     1554: App richness of features is good enough to call it level one.
+    1826: At a stable (trig) point.
     
