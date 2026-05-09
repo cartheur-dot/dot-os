@@ -69,4 +69,6 @@ Project notes for animals-pavie
     1056: This is the place to continue forward.
     1256: Positing images from Session conversations that might be helpful (or not).
     1822: What a wonder it is.
+09.05.2026
+    1328: An idea is to scope the first two features in C# to see if that flow would work in-practise.
     
