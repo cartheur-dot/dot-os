@@ -251,7 +251,7 @@ def mood_face(mood: int, tick: int) -> str:
 
 def render_live(row: TickRow, step_count: int) -> None:
     print("\x1b[2J\x1b[H", end="")  # clear + home
-    print("DOT DEMO LIVE")
+    print("DOT SESSION")
     print("-------------")
     print(f"TICK: {row.tick:4d}   STEP: {step_count:4d}")
     print(f"MOOD: {mood_label(row.mood):8s}  {mood_face(row.mood, row.tick)}")
@@ -265,8 +265,8 @@ def render_live(row: TickRow, step_count: int) -> None:
 def load_settings(path: str) -> dict:
     defaults = {
         "sensors": {
-            "touch": "TOUCH_IN",
-            "motion": "MOTION_IN",
+            "touch": "PHOTODIODE",
+            "motion": "MPU6050",
         },
         "outputs": {
             "calm": "LED_SLOW_PULSE",
@@ -450,8 +450,8 @@ def main() -> None:
         return
 
     rows = run_pattern(settings, args.pattern, args.steps, args.live, args.delay_ms)
-    touch_name = settings["sensors"].get("touch", "TOUCH_IN")
-    motion_name = settings["sensors"].get("motion", "MOTION_IN")
+    touch_name = settings["sensors"].get("touch", "PHOTODIODE")
+    motion_name = settings["sensors"].get("motion", "MPU6050")
     if not args.live:
         print(f"tick {touch_name} {motion_name} u x y cause mood subj obj coh_fail output")
         for row in rows:
@@ -461,7 +461,7 @@ def main() -> None:
                 f"{row.coherence_fails:8d} {row.output_signal}"
             )
     else:
-        print("\nLive run complete.")
+        print("\nRun complete.")
 
     if args.csv:
         write_csv(args.csv, rows)
