@@ -71,4 +71,5 @@ Project notes for animals-pavie
     1822: What a wonder it is.
 09.05.2026
     1328: An idea is to scope the first two features in C# to see if that flow would work in-practise.
+    1418: Sample c# of dot-os complete.
     
