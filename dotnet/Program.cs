@@ -1,6 +1,10 @@
+using System;
 using System.Globalization;
+using System.IO;
 using System.IO.Ports;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 AppOptions options;
 try
@@ -256,19 +260,19 @@ void KeyboardLoop(SerialPort serialPort, AppState state, CancellationToken cance
         {
             case ConsoleKey.O:
                 state.StopBlinking();
-                DisableVariableOverlay(serialPort);
+                DisableOverlays(serialPort);
                 state.LedIsOn = true;
                 SendCommand(serialPort, "LED ON");
                 break;
             case ConsoleKey.F:
                 state.StopBlinking();
-                DisableVariableOverlay(serialPort);
+                DisableOverlays(serialPort);
                 state.LedIsOn = false;
                 SendCommand(serialPort, "LED OFF");
                 break;
             case ConsoleKey.T:
                 state.StopBlinking();
-                DisableVariableOverlay(serialPort);
+                DisableOverlays(serialPort);
                 state.LedIsOn = !state.LedIsOn;
                 SendCommand(serialPort, state.LedIsOn ? "LED ON" : "LED OFF");
                 break;
@@ -283,7 +287,7 @@ void KeyboardLoop(SerialPort serialPort, AppState state, CancellationToken cance
                 Console.WriteLine("Blinking started at 1-second intervals with mood overlay.");
                 break;
             case ConsoleKey.A:
-                DisableVariableOverlay(serialPort);
+                DisableOverlays(serialPort);
                 state.StartBlinking(
                     new[]
                     {
@@ -293,7 +297,7 @@ void KeyboardLoop(SerialPort serialPort, AppState state, CancellationToken cance
                 Console.WriteLine("Blinking started with a 10-second cycle and 500 ms on-time.");
                 break;
             case ConsoleKey.C:
-                DisableVariableOverlay(serialPort);
+                DisableOverlays(serialPort);
                 state.StartBlinking(
                     new[]
                     {
@@ -303,7 +307,7 @@ void KeyboardLoop(SerialPort serialPort, AppState state, CancellationToken cance
                 Console.WriteLine("Blinking started with a 2-second cycle and 500 ms on-time.");
                 break;
             case ConsoleKey.D:
-                DisableVariableOverlay(serialPort);
+                EnableSparkleOverlay(serialPort);
                 state.StartBlinking(
                     new[]
                     {
@@ -312,36 +316,36 @@ void KeyboardLoop(SerialPort serialPort, AppState state, CancellationToken cance
                         new BlinkStep(true, DoubleBlinkOnMs),
                         new BlinkStep(false, DoubleBlinkRestMs)
                     });
-                Console.WriteLine("Blinking started with a 5-second cycle and two pulses.");
+                Console.WriteLine("Blinking started with a 5-second cycle, two pulses, and sparkle off-phases.");
                 break;
             case ConsoleKey.E:
                 state.StopBlinking();
-                DisableVariableOverlay(serialPort);
+                DisableOverlays(serialPort);
                 SetMood(serialPort, state, MoodState.Cascade);
                 break;
             case ConsoleKey.G:
                 state.StopBlinking();
-                DisableVariableOverlay(serialPort);
+                DisableOverlays(serialPort);
                 SetMood(serialPort, state, MoodState.Happy);
                 break;
             case ConsoleKey.J:
                 state.StopBlinking();
-                DisableVariableOverlay(serialPort);
+                DisableOverlays(serialPort);
                 SetMood(serialPort, state, MoodState.Sad);
                 break;
             case ConsoleKey.K:
                 state.StopBlinking();
-                DisableVariableOverlay(serialPort);
+                DisableOverlays(serialPort);
                 SetMood(serialPort, state, MoodState.Despondent);
                 break;
             case ConsoleKey.L:
                 state.StopBlinking();
-                DisableVariableOverlay(serialPort);
+                DisableOverlays(serialPort);
                 SetMood(serialPort, state, MoodState.Angry);
                 break;
             case ConsoleKey.M:
                 state.StopBlinking();
-                DisableVariableOverlay(serialPort);
+                DisableOverlays(serialPort);
                 SetMood(serialPort, state, MoodState.Meditative);
                 break;
             case ConsoleKey.P:
@@ -371,7 +375,7 @@ void PrintKeyboardHelp()
     Console.WriteLine("  a  blink LED, 10s cycle, 500ms on");
     Console.WriteLine("  b  blink LED, 1s on / 1s off, with mood overlay");
     Console.WriteLine("  c  blink LED, 2s cycle, 500ms on");
-    Console.WriteLine("  d  blink LED, 5s cycle, two pulses");
+    Console.WriteLine("  d  blink LED, 5s cycle, two pulses, sparkle off-phase");
     Console.WriteLine("  e  mood light cascade, D10 to D3");
     Console.WriteLine("  f  LED off");
     Console.WriteLine("  g  mood light, happy stream");
@@ -396,12 +400,20 @@ void SendReadCommand(SerialPort serialPort, AppState state)
 
 void EnableVariableOverlay(SerialPort serialPort)
 {
+    SendCommand(serialPort, "OVERLAY SPARKLE OFF");
     SendCommand(serialPort, "OVERLAY VARIABLE ON");
 }
 
-void DisableVariableOverlay(SerialPort serialPort)
+void EnableSparkleOverlay(SerialPort serialPort)
 {
     SendCommand(serialPort, "OVERLAY VARIABLE OFF");
+    SendCommand(serialPort, "OVERLAY SPARKLE ON");
+}
+
+void DisableOverlays(SerialPort serialPort)
+{
+    SendCommand(serialPort, "OVERLAY VARIABLE OFF");
+    SendCommand(serialPort, "OVERLAY SPARKLE OFF");
 }
 
 void SetMood(SerialPort serialPort, AppState state, MoodState mood)
@@ -497,7 +509,7 @@ sealed class AppState
     public bool BlinkingEnabled { get; set; }
     public int BlinkPhaseIndex { get; private set; }
     public int? LastPhotocellValue { get; set; }
-    public ManualReport? PendingManualReport { get; set; }
+    public ManualReport PendingManualReport { get; set; }
     public MoodState? CurrentMood { get; set; }
     public bool PollingEnabled { get; set; }
     public bool HasSeenMessage { get; set; }

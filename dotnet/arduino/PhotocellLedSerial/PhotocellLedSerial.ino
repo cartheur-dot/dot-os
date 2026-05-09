@@ -6,7 +6,13 @@ const int moodPinCount = sizeof(moodPins) / sizeof(moodPins[0]);
 const int pwmMoodPins[] = {10, 9, 6, 5, 3};
 const int pwmMoodPinCount = sizeof(pwmMoodPins) / sizeof(pwmMoodPins[0]);
 const int moodStepMs = 120;
-bool variableOverlayEnabled = false;
+enum OverlayMode {
+  OVERLAY_NONE,
+  OVERLAY_VARIABLE,
+  OVERLAY_SPARKLE
+};
+
+OverlayMode overlayMode = OVERLAY_NONE;
 int variableOverlayStart = 0;
 int variableOverlayWidth = 1;
 int variableOverlayDirection = 1;
@@ -53,8 +59,10 @@ void handleCommand(String command) {
 
   if (command == "LED ON") {
     digitalWrite(ledPin, HIGH);
-    if (variableOverlayEnabled) {
+    if (overlayMode == OVERLAY_VARIABLE) {
       advanceVariableOverlay();
+    } else if (overlayMode == OVERLAY_SPARKLE) {
+      clearMoodPins();
     }
     Serial.println("LED:ON");
     return;
@@ -62,15 +70,17 @@ void handleCommand(String command) {
 
   if (command == "LED OFF") {
     digitalWrite(ledPin, LOW);
-    if (variableOverlayEnabled) {
+    if (overlayMode == OVERLAY_VARIABLE) {
       advanceVariableOverlay();
+    } else if (overlayMode == OVERLAY_SPARKLE) {
+      advanceSparkleOverlay();
     }
     Serial.println("LED:OFF");
     return;
   }
 
   if (command == "OVERLAY VARIABLE ON") {
-    variableOverlayEnabled = true;
+    overlayMode = OVERLAY_VARIABLE;
     variableOverlayStart = 0;
     variableOverlayWidth = 1;
     variableOverlayDirection = 1;
@@ -80,9 +90,27 @@ void handleCommand(String command) {
   }
 
   if (command == "OVERLAY VARIABLE OFF") {
-    variableOverlayEnabled = false;
+    if (overlayMode == OVERLAY_VARIABLE) {
+      overlayMode = OVERLAY_NONE;
+    }
     clearMoodPins();
     Serial.println("OVERLAY:VARIABLE:OFF");
+    return;
+  }
+
+  if (command == "OVERLAY SPARKLE ON") {
+    overlayMode = OVERLAY_SPARKLE;
+    clearMoodPins();
+    Serial.println("OVERLAY:SPARKLE:ON");
+    return;
+  }
+
+  if (command == "OVERLAY SPARKLE OFF") {
+    if (overlayMode == OVERLAY_SPARKLE) {
+      overlayMode = OVERLAY_NONE;
+    }
+    clearMoodPins();
+    Serial.println("OVERLAY:SPARKLE:OFF");
     return;
   }
 
@@ -249,6 +277,15 @@ void advanceVariableOverlay() {
     if (variableOverlayStart < 0) {
       variableOverlayStart = 0;
     }
+  }
+}
+
+void advanceSparkleOverlay() {
+  clearMoodPins();
+
+  for (int sparkle = 0; sparkle < 3; sparkle++) {
+    const int index = random(0, moodPinCount);
+    digitalWrite(moodPins[index], HIGH);
   }
 }
 

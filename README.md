@@ -20,6 +20,8 @@ The repo currently contains two serious assets:
 
 The implementation is still scaffold-level. Many hardware words are intentionally stubbed and must be bound to real board-specific I/O during integration.
 
+The host-side serial controller architecture for the `dotnet` prototype is documented in [dotnet/ARCHITECTURE.md](/home/cartheur/ame/aiventure/aiventure-github/cartheur-dot/dot-os/dotnet/ARCHITECTURE.md).
+
 ## Active Behavior Stack
 
 The active behavior path is in [code/ops-00](/home/cartheur/ame/aiventure/aiventure-github/cartheur-dot/dot-os/code/ops-00):
