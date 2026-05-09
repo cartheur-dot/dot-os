@@ -34,7 +34,12 @@ using var serialPort = new SerialPort(options.PortName, options.BaudRate)
 var state = new AppState();
 using var shutdown = new CancellationTokenSource();
 var keyboardEnabled = !Console.IsInputRedirected;
-const string KeyboardHelp = "Commands: o=LED on, f=LED off, t=LED toggle, s=start polling, p=stop polling, r=read once, h=help, q=quit";
+const string KeyboardHelp = "Words: a=blink LED 10s with 500ms on, b=blink LED 1s, c=blink LED 2s with 500ms on, f=LED off, h=help, o=LED on, p=stop polling, q=quit, r=read once, s=start polling, t=LED toggle";
+const int FastBlinkIntervalMs = 1000;
+const int SlowBlinkOnMs = 500;
+const int SlowBlinkOffMs = 9500;
+const int PulseBlinkOnMs = 500;
+const int PulseBlinkOffMs = 1500;
 
 Console.CancelKeyPress += (_, eventArgs) =>
 {
@@ -52,7 +57,7 @@ catch (Exception ex)
     return;
 }
 
-Console.WriteLine($"Connected to {options.PortName} at {options.BaudRate} baud.");
+Console.WriteLine($"Connected to {options.PortName} at {options.BaudRate} baud. Transit safely.");
 if (keyboardEnabled)
 {
     Console.WriteLine(KeyboardHelp);
@@ -73,12 +78,13 @@ catch (OperationCanceledException)
 
 var readerTask = Task.Run(() => ReadLoop(serialPort, state, shutdown.Token), shutdown.Token);
 var pollTask = Task.Run(() => PollLoop(serialPort, options, shutdown.Token), shutdown.Token);
+var blinkTask = Task.Run(() => BlinkLoop(serialPort, state, shutdown.Token), shutdown.Token);
 var monitorTask = Task.Run(() => MonitorLoop(state, options, shutdown.Token), shutdown.Token);
 var keyboardTask = keyboardEnabled
     ? Task.Run(() => KeyboardLoop(serialPort, state, shutdown.Token), shutdown.Token)
     : Task.CompletedTask;
 
-var completedTask = await Task.WhenAny(readerTask, pollTask, monitorTask, keyboardTask);
+var completedTask = await Task.WhenAny(readerTask, pollTask, blinkTask, monitorTask, keyboardTask);
 shutdown.Cancel();
 try
 {
@@ -98,7 +104,7 @@ if (completedTask.IsFaulted)
 
 try
 {
-    await Task.WhenAll(readerTask, pollTask, keyboardTask);
+    await Task.WhenAll(readerTask, pollTask, blinkTask, keyboardTask);
 }
 catch (OperationCanceledException)
 {
@@ -133,7 +139,10 @@ void ReadLoop(SerialPort serialPort, AppState state, CancellationToken cancellat
             if (line.StartsWith("LED:", StringComparison.OrdinalIgnoreCase))
             {
                 state.LedIsOn = line.Contains("ON", StringComparison.OrdinalIgnoreCase);
-                Console.WriteLine(line);
+                if (!state.BlinkingEnabled)
+                {
+                    Console.WriteLine(line);
+                }
                 continue;
             }
 
@@ -184,6 +193,27 @@ void PollLoop(SerialPort serialPort, AppOptions options, CancellationToken cance
     }
 }
 
+void BlinkLoop(SerialPort serialPort, AppState state, CancellationToken cancellationToken)
+{
+    while (!cancellationToken.IsCancellationRequested)
+    {
+        if (state.BlinkingEnabled)
+        {
+            state.LedIsOn = !state.LedIsOn;
+            SendCommand(serialPort, state.LedIsOn ? "LED ON" : "LED OFF");
+            Console.WriteLine($"Alone time: {FormatDuration(state.AloneTimeElapsed)}");
+        }
+
+        var waitMs = state.BlinkingEnabled
+            ? (state.LedIsOn ? state.BlinkOnDurationMs : state.BlinkOffDurationMs)
+            : 100;
+        if (cancellationToken.WaitHandle.WaitOne(waitMs))
+        {
+            return;
+        }
+    }
+}
+
 void KeyboardLoop(SerialPort serialPort, AppState state, CancellationToken cancellationToken)
 {
     while (!cancellationToken.IsCancellationRequested)
@@ -212,16 +242,31 @@ void KeyboardLoop(SerialPort serialPort, AppState state, CancellationToken cance
         switch (key)
         {
             case ConsoleKey.O:
+                state.StopBlinking();
                 state.LedIsOn = true;
                 SendCommand(serialPort, "LED ON");
                 break;
             case ConsoleKey.F:
+                state.StopBlinking();
                 state.LedIsOn = false;
                 SendCommand(serialPort, "LED OFF");
                 break;
             case ConsoleKey.T:
+                state.StopBlinking();
                 state.LedIsOn = !state.LedIsOn;
                 SendCommand(serialPort, state.LedIsOn ? "LED ON" : "LED OFF");
+                break;
+            case ConsoleKey.B:
+                state.StartBlinking(FastBlinkIntervalMs, FastBlinkIntervalMs);
+                Console.WriteLine("Blinking started at 1-second intervals.");
+                break;
+            case ConsoleKey.A:
+                state.StartBlinking(SlowBlinkOnMs, SlowBlinkOffMs);
+                Console.WriteLine("Blinking started with a 10-second cycle and 500 ms on-time.");
+                break;
+            case ConsoleKey.C:
+                state.StartBlinking(PulseBlinkOnMs, PulseBlinkOffMs);
+                Console.WriteLine("Blinking started with a 2-second cycle and 500 ms on-time.");
                 break;
             case ConsoleKey.S:
                 state.PollingEnabled = true;
@@ -247,6 +292,21 @@ void SendReadCommand(SerialPort serialPort, AppState state)
 {
     state.MarkPhotocellRequest();
     SendCommand(serialPort, "READ");
+}
+
+string FormatDuration(TimeSpan duration)
+{
+    if (duration.TotalHours >= 1)
+    {
+        return $"{(int)duration.TotalHours}h {duration.Minutes:D2}m {duration.Seconds:D2}s";
+    }
+
+    if (duration.TotalMinutes >= 1)
+    {
+        return $"{duration.Minutes}m {duration.Seconds:D2}s";
+    }
+
+    return $"{duration.Seconds}s";
 }
 
 void SendCommand(SerialPort serialPort, string command)
@@ -285,13 +345,19 @@ bool TryParsePhotocellValue(string line, out int value)
 sealed class AppState
 {
     public bool LedIsOn { get; set; }
+    public bool BlinkingEnabled { get; set; }
+    public int BlinkOnDurationMs { get; set; } = 1000;
+    public int BlinkOffDurationMs { get; set; } = 1000;
     public int? LastPhotocellValue { get; set; }
     public bool PollingEnabled { get; set; }
     public bool HasSeenMessage { get; set; }
+    public DateTimeOffset? BlinkStartedAt { get; private set; }
     public bool HasPendingPhotocellRequest { get; private set; }
     public DateTimeOffset? LastPhotocellRequestAt { get; private set; }
     public TimeSpan ElapsedSinceLastPhotocellRequest =>
         LastPhotocellRequestAt is { } requestTime ? DateTimeOffset.UtcNow - requestTime : TimeSpan.Zero;
+    public TimeSpan AloneTimeElapsed =>
+        BlinkStartedAt is { } blinkStartedAt ? DateTimeOffset.UtcNow - blinkStartedAt : TimeSpan.Zero;
 
     public void MarkMessageReceived()
     {
@@ -308,6 +374,21 @@ sealed class AppState
     {
         HasPendingPhotocellRequest = false;
         LastPhotocellRequestAt = null;
+    }
+
+    public void StartBlinking(int blinkOnDurationMs, int blinkOffDurationMs)
+    {
+        BlinkingEnabled = true;
+        BlinkOnDurationMs = blinkOnDurationMs;
+        BlinkOffDurationMs = blinkOffDurationMs;
+        BlinkStartedAt = DateTimeOffset.UtcNow;
+        LedIsOn = false;
+    }
+
+    public void StopBlinking()
+    {
+        BlinkingEnabled = false;
+        BlinkStartedAt = null;
     }
 }
 

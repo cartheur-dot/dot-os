@@ -14,16 +14,19 @@ Optional flags:
 - `--reset-delay-ms 2000` to wait for boards that reset when the port opens
 - `--no-response-ms 3000` to control when the app warns that the Arduino is not replying
 
-Keyboard commands while running:
+Command words while running:
 
-- `o` turns the LED on
+- `a` starts a ten-second blink cycle with a 500 ms on period
+- `b` starts one-second LED blinking
+- `c` starts a two-second blink cycle with a 500 ms on period
 - `f` turns the LED off
-- `t` toggles the LED state
-- `s` starts periodic photocell polling
+- `h` prints the help line again
+- `o` turns the LED on
 - `p` stops periodic photocell polling
-- `r` requests an immediate photocell reading
-- `h` prints the keyboard help line again
 - `q` exits
+- `r` requests an immediate photocell reading
+- `s` starts periodic photocell polling
+- `t` toggles the LED state
 
 ## Serial Protocol
 
