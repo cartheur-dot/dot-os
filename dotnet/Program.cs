@@ -34,12 +34,15 @@ using var serialPort = new SerialPort(options.PortName, options.BaudRate)
 var state = new AppState();
 using var shutdown = new CancellationTokenSource();
 var keyboardEnabled = !Console.IsInputRedirected;
-const string KeyboardHelp = "Words: a=blink LED 10s with 500ms on, b=blink LED 1s, c=blink LED 2s with 500ms on, f=LED off, h=help, o=LED on, p=stop polling, q=quit, r=read once, s=start polling, t=LED toggle";
+const double MaxLightReferenceValue = 1000.0;
 const int FastBlinkIntervalMs = 1000;
 const int SlowBlinkOnMs = 500;
 const int SlowBlinkOffMs = 9500;
 const int PulseBlinkOnMs = 500;
 const int PulseBlinkOffMs = 1500;
+const int DoubleBlinkOnMs = 250;
+const int DoubleBlinkGapMs = 500;
+const int DoubleBlinkRestMs = 4000;
 
 Console.CancelKeyPress += (_, eventArgs) =>
 {
@@ -60,7 +63,7 @@ catch (Exception ex)
 Console.WriteLine($"Connected to {options.PortName} at {options.BaudRate} baud. Transit safely.");
 if (keyboardEnabled)
 {
-    Console.WriteLine(KeyboardHelp);
+    PrintKeyboardHelp();
 }
 else
 {
@@ -132,7 +135,19 @@ void ReadLoop(SerialPort serialPort, AppState state, CancellationToken cancellat
             {
                 state.LastPhotocellValue = photocellValue;
                 state.ClearPendingPhotocellRequest();
-                Console.WriteLine($"Photocell: {photocellValue}");
+                var lightIntensityPercent = GetLightIntensityPercent(photocellValue);
+                if (state.PendingManualReport is { } pendingManualReport)
+                {
+                    Console.WriteLine($"Photocell: {photocellValue} ({lightIntensityPercent:0.0}% light intensity)");
+                    Console.WriteLine($"LED state: {(pendingManualReport.LedIsOn ? "on" : "off")}");
+                    Console.WriteLine($"Timestamp: {pendingManualReport.Timestamp:yyyy-MM-dd HH:mm:ss zzz}");
+                    Console.WriteLine("-----");
+                    state.PendingManualReport = null;
+                }
+                else
+                {
+                    Console.WriteLine($"Photocell: {photocellValue} ({lightIntensityPercent:0.0}% light intensity)");
+                }
                 continue;
             }
 
@@ -197,16 +212,14 @@ void BlinkLoop(SerialPort serialPort, AppState state, CancellationToken cancella
 {
     while (!cancellationToken.IsCancellationRequested)
     {
+        var waitMs = 100;
         if (state.BlinkingEnabled)
         {
-            state.LedIsOn = !state.LedIsOn;
+            waitMs = state.ApplyCurrentBlinkStep();
             SendCommand(serialPort, state.LedIsOn ? "LED ON" : "LED OFF");
             Console.WriteLine($"Alone time: {FormatDuration(state.AloneTimeElapsed)}");
         }
 
-        var waitMs = state.BlinkingEnabled
-            ? (state.LedIsOn ? state.BlinkOnDurationMs : state.BlinkOffDurationMs)
-            : 100;
         if (cancellationToken.WaitHandle.WaitOne(waitMs))
         {
             return;
@@ -257,30 +270,81 @@ void KeyboardLoop(SerialPort serialPort, AppState state, CancellationToken cance
                 SendCommand(serialPort, state.LedIsOn ? "LED ON" : "LED OFF");
                 break;
             case ConsoleKey.B:
-                state.StartBlinking(FastBlinkIntervalMs, FastBlinkIntervalMs);
+                state.StartBlinking(
+                    new[]
+                    {
+                        new BlinkStep(true, FastBlinkIntervalMs),
+                        new BlinkStep(false, FastBlinkIntervalMs)
+                    });
                 Console.WriteLine("Blinking started at 1-second intervals.");
                 break;
             case ConsoleKey.A:
-                state.StartBlinking(SlowBlinkOnMs, SlowBlinkOffMs);
+                state.StartBlinking(
+                    new[]
+                    {
+                        new BlinkStep(true, SlowBlinkOnMs),
+                        new BlinkStep(false, SlowBlinkOffMs)
+                    });
                 Console.WriteLine("Blinking started with a 10-second cycle and 500 ms on-time.");
                 break;
             case ConsoleKey.C:
-                state.StartBlinking(PulseBlinkOnMs, PulseBlinkOffMs);
+                state.StartBlinking(
+                    new[]
+                    {
+                        new BlinkStep(true, PulseBlinkOnMs),
+                        new BlinkStep(false, PulseBlinkOffMs)
+                    });
                 Console.WriteLine("Blinking started with a 2-second cycle and 500 ms on-time.");
                 break;
-            case ConsoleKey.S:
+            case ConsoleKey.D:
+                state.StartBlinking(
+                    new[]
+                    {
+                        new BlinkStep(true, DoubleBlinkOnMs),
+                        new BlinkStep(false, DoubleBlinkGapMs),
+                        new BlinkStep(true, DoubleBlinkOnMs),
+                        new BlinkStep(false, DoubleBlinkRestMs)
+                    });
+                Console.WriteLine("Blinking started with a 5-second cycle and two pulses.");
+                break;
+            case ConsoleKey.E:
+                state.StopBlinking();
+                SetMood(serialPort, state, MoodState.Cascade);
+                break;
+            case ConsoleKey.G:
+                state.StopBlinking();
+                SetMood(serialPort, state, MoodState.Happy);
+                break;
+            case ConsoleKey.J:
+                state.StopBlinking();
+                SetMood(serialPort, state, MoodState.Sad);
+                break;
+            case ConsoleKey.K:
+                state.StopBlinking();
+                SetMood(serialPort, state, MoodState.Despondent);
+                break;
+            case ConsoleKey.L:
+                state.StopBlinking();
+                SetMood(serialPort, state, MoodState.Angry);
+                break;
+            case ConsoleKey.M:
+                state.StopBlinking();
+                SetMood(serialPort, state, MoodState.Meditative);
+                break;
+            case ConsoleKey.P:
                 state.PollingEnabled = true;
                 Console.WriteLine("Polling started.");
                 break;
-            case ConsoleKey.P:
+            case ConsoleKey.S:
                 state.PollingEnabled = false;
                 Console.WriteLine("Polling stopped.");
                 break;
             case ConsoleKey.R:
+                state.PendingManualReport = new ManualReport(DateTimeOffset.Now, state.LedIsOn);
                 SendReadCommand(serialPort, state);
                 break;
             case ConsoleKey.H:
-                Console.WriteLine(KeyboardHelp);
+                PrintKeyboardHelp();
                 break;
             case ConsoleKey.Q:
                 return;
@@ -288,11 +352,68 @@ void KeyboardLoop(SerialPort serialPort, AppState state, CancellationToken cance
     }
 }
 
+void PrintKeyboardHelp()
+{
+    Console.WriteLine("Words:");
+    Console.WriteLine("  a  blink LED, 10s cycle, 500ms on");
+    Console.WriteLine("  b  blink LED, 1s on / 1s off");
+    Console.WriteLine("  c  blink LED, 2s cycle, 500ms on");
+    Console.WriteLine("  d  blink LED, 5s cycle, two pulses");
+    Console.WriteLine("  e  mood light cascade, D10 to D3");
+    Console.WriteLine("  f  LED off");
+    Console.WriteLine("  g  mood light, happy stream");
+    Console.WriteLine("  h  show help");
+    Console.WriteLine("  j  mood light, sad stream");
+    Console.WriteLine("  k  mood light, despondent stream");
+    Console.WriteLine("  l  mood light, angry stream");
+    Console.WriteLine("  m  mood light, meditative glow");
+    Console.WriteLine("  o  LED on");
+    Console.WriteLine("  p  poll photoresistor");
+    Console.WriteLine("  q  quit");
+    Console.WriteLine("  r  read once");
+    Console.WriteLine("  s  stop polling");
+    Console.WriteLine("  t  LED toggle");
+}
+
 void SendReadCommand(SerialPort serialPort, AppState state)
 {
     state.MarkPhotocellRequest();
     SendCommand(serialPort, "READ");
 }
+
+void SetMood(SerialPort serialPort, AppState state, MoodState mood)
+{
+    state.CurrentMood = mood;
+    SendCommand(serialPort, mood switch
+    {
+        MoodState.Cascade => "MOOD",
+        MoodState.Happy => "MOOD HAPPY",
+        MoodState.Sad => "MOOD SAD",
+        MoodState.Despondent => "MOOD DESPONDENT",
+        MoodState.Angry => "MOOD ANGRY",
+        MoodState.Meditative => "MOOD MEDITATIVE",
+        _ => throw new ArgumentOutOfRangeException(nameof(mood), mood, null)
+    });
+
+    Console.WriteLine($"Mood: {FormatMood(mood)}");
+}
+
+double GetLightIntensityPercent(int photocellValue)
+{
+    var normalized = Math.Clamp(photocellValue / MaxLightReferenceValue, 0.0, 1.0);
+    return normalized * 100.0;
+}
+
+string FormatMood(MoodState mood) => mood switch
+{
+    MoodState.Cascade => "cascade",
+    MoodState.Happy => "happy",
+    MoodState.Sad => "sad",
+    MoodState.Despondent => "despondent",
+    MoodState.Angry => "angry",
+    MoodState.Meditative => "meditative",
+    _ => mood.ToString().ToLowerInvariant()
+};
 
 string FormatDuration(TimeSpan duration)
 {
@@ -344,11 +465,17 @@ bool TryParsePhotocellValue(string line, out int value)
 
 sealed class AppState
 {
+    private BlinkStep[] _blinkSequence =
+    {
+        new(false, 1000)
+    };
+
     public bool LedIsOn { get; set; }
     public bool BlinkingEnabled { get; set; }
-    public int BlinkOnDurationMs { get; set; } = 1000;
-    public int BlinkOffDurationMs { get; set; } = 1000;
+    public int BlinkPhaseIndex { get; private set; }
     public int? LastPhotocellValue { get; set; }
+    public ManualReport? PendingManualReport { get; set; }
+    public MoodState? CurrentMood { get; set; }
     public bool PollingEnabled { get; set; }
     public bool HasSeenMessage { get; set; }
     public DateTimeOffset? BlinkStartedAt { get; private set; }
@@ -358,7 +485,6 @@ sealed class AppState
         LastPhotocellRequestAt is { } requestTime ? DateTimeOffset.UtcNow - requestTime : TimeSpan.Zero;
     public TimeSpan AloneTimeElapsed =>
         BlinkStartedAt is { } blinkStartedAt ? DateTimeOffset.UtcNow - blinkStartedAt : TimeSpan.Zero;
-
     public void MarkMessageReceived()
     {
         HasSeenMessage = true;
@@ -376,11 +502,11 @@ sealed class AppState
         LastPhotocellRequestAt = null;
     }
 
-    public void StartBlinking(int blinkOnDurationMs, int blinkOffDurationMs)
+    public void StartBlinking(BlinkStep[] blinkSequence)
     {
         BlinkingEnabled = true;
-        BlinkOnDurationMs = blinkOnDurationMs;
-        BlinkOffDurationMs = blinkOffDurationMs;
+        _blinkSequence = blinkSequence;
+        BlinkPhaseIndex = 0;
         BlinkStartedAt = DateTimeOffset.UtcNow;
         LedIsOn = false;
     }
@@ -390,6 +516,27 @@ sealed class AppState
         BlinkingEnabled = false;
         BlinkStartedAt = null;
     }
+
+    public int ApplyCurrentBlinkStep()
+    {
+        var step = _blinkSequence[BlinkPhaseIndex];
+        LedIsOn = step.LedOn;
+        var durationMs = step.DurationMs;
+        BlinkPhaseIndex = (BlinkPhaseIndex + 1) % _blinkSequence.Length;
+        return durationMs;
+    }
+}
+
+sealed record ManualReport(DateTimeOffset Timestamp, bool LedIsOn);
+sealed record BlinkStep(bool LedOn, int DurationMs);
+enum MoodState
+{
+    Cascade,
+    Happy,
+    Sad,
+    Despondent,
+    Angry,
+    Meditative
 }
 
 sealed class AppOptions

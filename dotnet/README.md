@@ -19,13 +19,20 @@ Command words while running:
 - `a` starts a ten-second blink cycle with a 500 ms on period
 - `b` starts one-second LED blinking
 - `c` starts a two-second blink cycle with a 500 ms on period
+- `d` starts a five-second blink cycle with two pulses
+- `e` runs the mood light cascade from `D10` to `D3`
 - `f` turns the LED off
+- `g` runs the happy mood-light stream
 - `h` prints the help line again
+- `j` runs the sad mood-light stream
+- `k` runs the despondent mood-light stream
+- `l` runs the angry mood-light stream
+- `m` runs the meditative mood-light glow
 - `o` turns the LED on
-- `p` stops periodic photocell polling
+- `p` starts periodic photocell polling
 - `q` exits
 - `r` requests an immediate photocell reading
-- `s` starts periodic photocell polling
+- `s` stops periodic photocell polling
 - `t` toggles the LED state
 
 ## Serial Protocol
@@ -35,6 +42,12 @@ The app sends these commands:
 - `READ`
 - `LED ON`
 - `LED OFF`
+- `MOOD`
+- `MOOD HAPPY`
+- `MOOD SAD`
+- `MOOD DESPONDENT`
+- `MOOD ANGRY`
+- `MOOD MEDITATIVE`
 
 The app accepts photocell readings as either a plain integer line or one of:
 
@@ -64,3 +77,31 @@ Wire the LED like this:
 
 - `D11` -> `220 ohm` resistor -> LED anode
 - LED cathode -> `GND`
+
+## Mood Light Wiring
+
+The mood light uses eight LEDs on `D10` through `D3`.
+
+- `D10` -> `220 ohm` resistor -> LED anode
+- `D9` -> `220 ohm` resistor -> LED anode
+- `D8` -> `220 ohm` resistor -> LED anode
+- `D7` -> `220 ohm` resistor -> LED anode
+- `D6` -> `220 ohm` resistor -> LED anode
+- `D5` -> `220 ohm` resistor -> LED anode
+- `D4` -> `220 ohm` resistor -> LED anode
+- `D3` -> `220 ohm` resistor -> LED anode
+- Each LED cathode -> `GND`
+
+## Mood Effects
+
+- `MOOD` runs a single forward cascade from `D10` to `D3`
+- `MOOD HAPPY` runs a fast bouncing stream
+- `MOOD SAD` runs a slow falling stream
+- `MOOD DESPONDENT` runs a sparse slow stream with a long dark pause
+- `MOOD ANGRY` runs rapid sweeps with flash bursts
+- `MOOD MEDITATIVE` runs a slow ambient PWM glow
+
+## PWM Note
+
+The meditative glow uses hardware PWM on the PWM-capable mood pins in this range: `D10`, `D9`, `D6`, `D5`, and `D3`.
+Pins `D8`, `D7`, and `D4` stay dark during that effect because they are not used for true PWM in this setup.
