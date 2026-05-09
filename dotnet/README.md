@@ -17,7 +17,7 @@ Optional flags:
 Command words while running:
 
 - `a` starts a ten-second blink cycle with a 500 ms on period
-- `b` starts one-second LED blinking
+- `b` keeps the `D11` blink and adds a timed variable overlay on the mood light
 - `c` starts a two-second blink cycle with a 500 ms on period
 - `d` starts a five-second blink cycle with two pulses
 - `e` runs the mood light cascade from `D10` to `D3`
@@ -42,6 +42,8 @@ The app sends these commands:
 - `READ`
 - `LED ON`
 - `LED OFF`
+- `OVERLAY VARIABLE ON`
+- `OVERLAY VARIABLE OFF`
 - `MOOD`
 - `MOOD HAPPY`
 - `MOOD SAD`
@@ -95,6 +97,7 @@ The mood light uses eight LEDs on `D10` through `D3`.
 ## Mood Effects
 
 - `MOOD` runs a single forward cascade from `D10` to `D3`
+- `OVERLAY VARIABLE ON/OFF` attaches a changing-width mood-strip animation to the `b` blink timing
 - `MOOD HAPPY` runs a fast bouncing stream
 - `MOOD SAD` runs a slow falling stream
 - `MOOD DESPONDENT` runs a sparse slow stream with a long dark pause

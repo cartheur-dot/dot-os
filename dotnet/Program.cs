@@ -256,16 +256,19 @@ void KeyboardLoop(SerialPort serialPort, AppState state, CancellationToken cance
         {
             case ConsoleKey.O:
                 state.StopBlinking();
+                DisableVariableOverlay(serialPort);
                 state.LedIsOn = true;
                 SendCommand(serialPort, "LED ON");
                 break;
             case ConsoleKey.F:
                 state.StopBlinking();
+                DisableVariableOverlay(serialPort);
                 state.LedIsOn = false;
                 SendCommand(serialPort, "LED OFF");
                 break;
             case ConsoleKey.T:
                 state.StopBlinking();
+                DisableVariableOverlay(serialPort);
                 state.LedIsOn = !state.LedIsOn;
                 SendCommand(serialPort, state.LedIsOn ? "LED ON" : "LED OFF");
                 break;
@@ -276,9 +279,11 @@ void KeyboardLoop(SerialPort serialPort, AppState state, CancellationToken cance
                         new BlinkStep(true, FastBlinkIntervalMs),
                         new BlinkStep(false, FastBlinkIntervalMs)
                     });
-                Console.WriteLine("Blinking started at 1-second intervals.");
+                EnableVariableOverlay(serialPort);
+                Console.WriteLine("Blinking started at 1-second intervals with mood overlay.");
                 break;
             case ConsoleKey.A:
+                DisableVariableOverlay(serialPort);
                 state.StartBlinking(
                     new[]
                     {
@@ -288,6 +293,7 @@ void KeyboardLoop(SerialPort serialPort, AppState state, CancellationToken cance
                 Console.WriteLine("Blinking started with a 10-second cycle and 500 ms on-time.");
                 break;
             case ConsoleKey.C:
+                DisableVariableOverlay(serialPort);
                 state.StartBlinking(
                     new[]
                     {
@@ -297,6 +303,7 @@ void KeyboardLoop(SerialPort serialPort, AppState state, CancellationToken cance
                 Console.WriteLine("Blinking started with a 2-second cycle and 500 ms on-time.");
                 break;
             case ConsoleKey.D:
+                DisableVariableOverlay(serialPort);
                 state.StartBlinking(
                     new[]
                     {
@@ -309,26 +316,32 @@ void KeyboardLoop(SerialPort serialPort, AppState state, CancellationToken cance
                 break;
             case ConsoleKey.E:
                 state.StopBlinking();
+                DisableVariableOverlay(serialPort);
                 SetMood(serialPort, state, MoodState.Cascade);
                 break;
             case ConsoleKey.G:
                 state.StopBlinking();
+                DisableVariableOverlay(serialPort);
                 SetMood(serialPort, state, MoodState.Happy);
                 break;
             case ConsoleKey.J:
                 state.StopBlinking();
+                DisableVariableOverlay(serialPort);
                 SetMood(serialPort, state, MoodState.Sad);
                 break;
             case ConsoleKey.K:
                 state.StopBlinking();
+                DisableVariableOverlay(serialPort);
                 SetMood(serialPort, state, MoodState.Despondent);
                 break;
             case ConsoleKey.L:
                 state.StopBlinking();
+                DisableVariableOverlay(serialPort);
                 SetMood(serialPort, state, MoodState.Angry);
                 break;
             case ConsoleKey.M:
                 state.StopBlinking();
+                DisableVariableOverlay(serialPort);
                 SetMood(serialPort, state, MoodState.Meditative);
                 break;
             case ConsoleKey.P:
@@ -356,7 +369,7 @@ void PrintKeyboardHelp()
 {
     Console.WriteLine("Words:");
     Console.WriteLine("  a  blink LED, 10s cycle, 500ms on");
-    Console.WriteLine("  b  blink LED, 1s on / 1s off");
+    Console.WriteLine("  b  blink LED, 1s on / 1s off, with mood overlay");
     Console.WriteLine("  c  blink LED, 2s cycle, 500ms on");
     Console.WriteLine("  d  blink LED, 5s cycle, two pulses");
     Console.WriteLine("  e  mood light cascade, D10 to D3");
@@ -379,6 +392,16 @@ void SendReadCommand(SerialPort serialPort, AppState state)
 {
     state.MarkPhotocellRequest();
     SendCommand(serialPort, "READ");
+}
+
+void EnableVariableOverlay(SerialPort serialPort)
+{
+    SendCommand(serialPort, "OVERLAY VARIABLE ON");
+}
+
+void DisableVariableOverlay(SerialPort serialPort)
+{
+    SendCommand(serialPort, "OVERLAY VARIABLE OFF");
 }
 
 void SetMood(SerialPort serialPort, AppState state, MoodState mood)

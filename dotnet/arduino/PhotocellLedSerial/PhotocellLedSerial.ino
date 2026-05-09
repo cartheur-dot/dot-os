@@ -6,6 +6,10 @@ const int moodPinCount = sizeof(moodPins) / sizeof(moodPins[0]);
 const int pwmMoodPins[] = {10, 9, 6, 5, 3};
 const int pwmMoodPinCount = sizeof(pwmMoodPins) / sizeof(pwmMoodPins[0]);
 const int moodStepMs = 120;
+bool variableOverlayEnabled = false;
+int variableOverlayStart = 0;
+int variableOverlayWidth = 1;
+int variableOverlayDirection = 1;
 
 String input;
 
@@ -49,13 +53,36 @@ void handleCommand(String command) {
 
   if (command == "LED ON") {
     digitalWrite(ledPin, HIGH);
+    if (variableOverlayEnabled) {
+      advanceVariableOverlay();
+    }
     Serial.println("LED:ON");
     return;
   }
 
   if (command == "LED OFF") {
     digitalWrite(ledPin, LOW);
+    if (variableOverlayEnabled) {
+      advanceVariableOverlay();
+    }
     Serial.println("LED:OFF");
+    return;
+  }
+
+  if (command == "OVERLAY VARIABLE ON") {
+    variableOverlayEnabled = true;
+    variableOverlayStart = 0;
+    variableOverlayWidth = 1;
+    variableOverlayDirection = 1;
+    clearMoodPins();
+    Serial.println("OVERLAY:VARIABLE:ON");
+    return;
+  }
+
+  if (command == "OVERLAY VARIABLE OFF") {
+    variableOverlayEnabled = false;
+    clearMoodPins();
+    Serial.println("OVERLAY:VARIABLE:OFF");
     return;
   }
 
@@ -196,6 +223,33 @@ void pulseMoodPin(int index, int onMs) {
   digitalWrite(moodPins[index], HIGH);
   delay(onMs);
   digitalWrite(moodPins[index], LOW);
+}
+
+void lightMoodWindow(int start, int width) {
+  clearMoodPins();
+  for (int index = start; index < start + width; index++) {
+    digitalWrite(moodPins[index], HIGH);
+  }
+}
+
+void advanceVariableOverlay() {
+  lightMoodWindow(variableOverlayStart, variableOverlayWidth);
+
+  variableOverlayStart += variableOverlayDirection;
+  if (variableOverlayStart < 0 || variableOverlayStart > moodPinCount - variableOverlayWidth) {
+    variableOverlayDirection *= -1;
+    variableOverlayStart += variableOverlayDirection * 2;
+    variableOverlayWidth++;
+    if (variableOverlayWidth > 4) {
+      variableOverlayWidth = 1;
+    }
+    if (variableOverlayStart > moodPinCount - variableOverlayWidth) {
+      variableOverlayStart = moodPinCount - variableOverlayWidth;
+    }
+    if (variableOverlayStart < 0) {
+      variableOverlayStart = 0;
+    }
+  }
 }
 
 void flashAllMoodPins(int flashes, int onMs) {
