@@ -1,9 +1,16 @@
+January 2026
+Under the prototype model
+
+Task #1: Flash a LED at a given rate.
+
 void loop() {
   digitalWrite(12, HIGH);
   delay(4000);
   digitalWrite(12, LOW);
   delay(4000);
 }
+
+Task #2: Read a protoresistor's current value.
 
 void loop() {
 photocell = (analogRead(0)/4); // Divides input 0-1023 to resemble to 0-255
@@ -13,6 +20,18 @@ Serial.print(photocell);
 delay(20);
 }
 
-This is what will be implemented as the demo and the first step toward dot and its dot-os cybernetic-genial paradigm, Kant–Schopenhauer Emotive Metric | KSEM-compliance.
+Current state: dotnet run -- --port /dev/ttyACM0 --baud 115200
 
-Effect will be similar to Asimov's Three Laws of Robotics, as philosophcial foundations go.
+Get the accelerometer or gyroscopic current values
+
+MPU6050
+
+-- Implementation --
+
+1. Pivot detection (toy-handling actions) --> AN012 reading MPU6050.
+2. Hand approach.
+3. LED-array as huggable ambient mood indicator.
+
+-- Philosophical indications --
+
+The Implementation reflects a full-cycle iteration of a first step toward ideal cybernetic-genial paradigm tempered by the Kant–Schopenhauer Emotive Metric | KSEM-compliance. Outward-expressed effect will be similar to Asimov's Three Laws of Robotics, as philosophcial foundations go.
