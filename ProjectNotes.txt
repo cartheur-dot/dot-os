@@ -75,5 +75,5 @@ Project notes for animals-pavie
     1435: Next step is soldering and seeing how to bring-up native these two tasks.
     1554: App richness of features is good enough to call it level one.
     1826: At a stable (trig) point.
-    2013: I have composed enough sufficient for a pretty good demo. Forth code blocks are next.
+    2013: I have composed enough sufficient for a pretty good demo. Forth code blocks are next. Physical construction can also begin.
     
