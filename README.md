@@ -98,3 +98,14 @@ What should live in separate Volatco repos:
 - organization-wide documentation that is not `dot`-specific
 
 The practical goal is simple: keep `dot-os` focused enough that another Volatco repo can consume it through a stable interface instead of depending on private assumptions.
+
+----
+```
+Soft gears learn to dance—
+tiny sparks trace warm, curious steps,
+home hums, heart agrees.
+
+Cartheur sketches light—
+brass joints whisper, circuits breathe,
+companions unfold.
+```
