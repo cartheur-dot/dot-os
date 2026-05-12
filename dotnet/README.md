@@ -8,6 +8,10 @@ This console app opens an Arduino serial port, polls the photocell value, and pr
 dotnet run -- --port /dev/ttyACM0 --baud 115200
 ```
 
+```bash
+dotnet run -- --port COM8 --baud 115200
+```
+
 Optional flags:
 
 - `--poll-ms 250` to change how often the app sends `READ`
