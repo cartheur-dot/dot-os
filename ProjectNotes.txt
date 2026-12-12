@@ -78,4 +78,6 @@ Project notes for animals-pavie
     2013: I have composed enough sufficient for a pretty good demo. Forth code blocks are next. Physical construction can also begin.
 11.05.2026
     939: Assembly in totality is the next step.
+12.12.2026
+    1942: Aligning this as a canidate for developent with the new 8040 SBC.
     
